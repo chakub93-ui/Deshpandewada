@@ -1,7 +1,7 @@
 
 name: Install Deshpande Wada Website
 
-on:
+'on':
   workflow_dispatch:
 
 permissions:
@@ -17,7 +17,7 @@ jobs:
 
       - name: Extract website ZIP
         run: |
-          ZIP=$(find . -maxdepth 2 -name "Deshpande-Wada-Website.zip" | head -n 1)
+          ZIP=$(find . -maxdepth 3 -name "Deshpande-Wada-Website.zip" | head -n 1)
 
           if [ -z "$ZIP" ]; then
             echo "Website ZIP not found"
@@ -27,15 +27,22 @@ jobs:
           mkdir extracted
           unzip -o "$ZIP" -d extracted
 
-          cp -a extracted/Deshpande-Wada-Website/. .
+          ROOT=$(find extracted -name index.html -type f | head -n 1)
 
+          if [ -z "$ROOT" ]; then
+            echo "index.html not found in ZIP"
+            exit 1
+          fi
+
+          DIR=$(dirname "$ROOT")
+          cp -a "$DIR"/. .
           rm -rf extracted
           rm -f "$ZIP"
 
-      - name: Save website files
+      - name: Commit website
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Install Deshpande Wada website" || true
+          git commit -m "Install complete Deshpande Wada website" || true
           git push
