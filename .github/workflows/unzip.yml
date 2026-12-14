@@ -1,5 +1,5 @@
 
-name: Extract Website ZIP
+name: Install Deshpande Wada Website
 
 on:
   workflow_dispatch:
@@ -8,34 +8,34 @@ permissions:
   contents: write
 
 jobs:
-  extract:
+  install:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract ZIP files
+      - name: Extract website ZIP
         run: |
-          ZIP=$(find . -maxdepth 2 -name "*.zip" -not -path "./.git/*" | head -n 1)
+          ZIP=$(find . -maxdepth 2 -name "Deshpande-Wada-Website.zip" | head -n 1)
 
           if [ -z "$ZIP" ]; then
-            echo "No ZIP file found!"
+            echo "Website ZIP not found"
             exit 1
           fi
 
-          mkdir -p extracted
+          mkdir extracted
           unzip -o "$ZIP" -d extracted
 
-          find extracted -mindepth 1 -maxdepth 1 -exec mv -t . {} +
+          cp -a extracted/Deshpande-Wada-Website/. .
 
           rm -rf extracted
           rm -f "$ZIP"
 
-      - name: Commit extracted files
+      - name: Save website files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Extract website ZIP automatically" || echo "No changes"
+          git commit -m "Install Deshpande Wada website" || true
           git push
